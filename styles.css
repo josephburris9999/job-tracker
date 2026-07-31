@@ -11,7 +11,7 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   color: #202124;
@@ -33,6 +33,23 @@ button {
   padding: 1rem;
   border-bottom: 1px solid #d8d8d2;
   background: #ffffff;
+}
+
+.app-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #d8d8d2;
+  background: #ffffff;
+  color: #5f6368;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.app-footer p {
+  margin: 0;
+}
+
+.app-footer a {
+  color: inherit;
 }
 
 .app-header h1,
