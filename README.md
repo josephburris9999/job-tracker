@@ -19,6 +19,7 @@ Open `index.html` in a browser.
 - Add, edit, and delete job application records.
 - Search by company, role, URL, status, date, or notes.
 - Filter by status.
+- Sort the table by company, role, status, applied date, or next action date.
 - Display records in a responsive table.
 - Link the company name to the saved URL when one is present.
 - Show row actions as compact edit and delete SVG icons.

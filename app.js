@@ -19,6 +19,8 @@
     jobs: [],
     search: "",
     statusFilter: "",
+    sortKey: "",
+    sortDirection: "asc",
     editingId: null,
   };
 
@@ -117,7 +119,7 @@
   function getFilteredJobs() {
     const search = state.search.trim().toLowerCase();
 
-    return state.jobs.filter(function (job) {
+    const filteredJobs = state.jobs.filter(function (job) {
       const matchesStatus = !state.statusFilter || job.status === state.statusFilter;
       const searchable = [
         job.company,
@@ -132,6 +134,47 @@
         .toLowerCase();
 
       return matchesStatus && (!search || searchable.includes(search));
+    });
+
+    return sortJobs(filteredJobs);
+  }
+
+  function normalizeSortValue(job, key) {
+    const value = job[key] || "";
+
+    if (key === "dateApplied" || key === "nextActionDate") {
+      return value;
+    }
+
+    return value.toString().toLowerCase();
+  }
+
+  function sortJobs(jobs) {
+    if (!state.sortKey) {
+      return jobs;
+    }
+
+    return jobs.slice().sort(function (first, second) {
+      const firstValue = normalizeSortValue(first, state.sortKey);
+      const secondValue = normalizeSortValue(second, state.sortKey);
+
+      if (!firstValue && secondValue) {
+        return 1;
+      }
+
+      if (firstValue && !secondValue) {
+        return -1;
+      }
+
+      if (firstValue < secondValue) {
+        return state.sortDirection === "asc" ? -1 : 1;
+      }
+
+      if (firstValue > secondValue) {
+        return state.sortDirection === "asc" ? 1 : -1;
+      }
+
+      return 0;
     });
   }
 
@@ -239,6 +282,7 @@
       return;
     }
 
+    updateSortHeaders();
     elements.list.replaceChildren();
     filteredJobs.forEach(function (job) {
       elements.list.append(createJobRow(job));
@@ -253,6 +297,19 @@
     }
 
     elements.jobCount.textContent = `${filteredJobs.length} of ${state.jobs.length} applications`;
+  }
+
+  function updateSortHeaders() {
+    elements.sortButtons.forEach(function (button) {
+      const header = button.closest("th");
+      const isActive = button.dataset.sortKey === state.sortKey;
+
+      if (header) {
+        header.setAttribute("aria-sort", isActive ? state.sortDirection === "asc" ? "ascending" : "descending" : "none");
+      }
+
+      button.dataset.sortDirection = isActive ? state.sortDirection : "";
+    });
   }
 
   function openShelf() {
@@ -374,6 +431,17 @@
     }
   }
 
+  function sortByColumn(key) {
+    if (state.sortKey === key) {
+      state.sortDirection = state.sortDirection === "asc" ? "desc" : "asc";
+    } else {
+      state.sortKey = key;
+      state.sortDirection = "asc";
+    }
+
+    render();
+  }
+
   function cacheElements() {
     elements.shelf = document.querySelector("#job-shelf");
     elements.closeShelf = document.querySelector("#close-shelf");
@@ -393,6 +461,7 @@
     elements.search = document.querySelector("#search");
     elements.statusFilter = document.querySelector("#status-filter");
     elements.list = document.querySelector("#job-list");
+    elements.sortButtons = document.querySelectorAll("[data-sort-key]");
     elements.emptyState = document.querySelector("#empty-state");
     elements.jobCount = document.querySelector("#job-count");
   }
@@ -415,6 +484,11 @@
     elements.statusFilter.addEventListener("change", function (event) {
       state.statusFilter = event.target.value;
       render();
+    });
+    elements.sortButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        sortByColumn(button.dataset.sortKey);
+      });
     });
     elements.list.addEventListener("click", handleListClick);
   }

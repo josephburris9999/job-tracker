@@ -101,11 +101,21 @@
           <table>
             <thead>
               <tr>
-                <th scope="col">Company</th>
-                <th scope="col">Role</th>
-                <th scope="col">Status</th>
-                <th scope="col" class="optional-md">Applied</th>
-                <th scope="col" class="optional-sm">Next Action</th>
+                <th scope="col" aria-sort="none">
+                  <button class="sort-button" type="button" data-sort-key="company">Company</button>
+                </th>
+                <th scope="col" aria-sort="none">
+                  <button class="sort-button" type="button" data-sort-key="role">Role</button>
+                </th>
+                <th scope="col" aria-sort="none">
+                  <button class="sort-button" type="button" data-sort-key="status">Status</button>
+                </th>
+                <th scope="col" class="optional-md" aria-sort="none">
+                  <button class="sort-button" type="button" data-sort-key="dateApplied">Applied</button>
+                </th>
+                <th scope="col" class="optional-sm" aria-sort="none">
+                  <button class="sort-button" type="button" data-sort-key="nextActionDate">Next Action</button>
+                </th>
                 <th scope="col">Actions</th>
               </tr>
             </thead>
