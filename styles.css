@@ -258,13 +258,14 @@ tbody tr:last-child td {
 }
 
 .row-actions button {
-  border: 1px solid #c9cac4;
-  border-radius: 0.375rem;
   color: #202124;
 }
 
 .icon-action {
   appearance: none;
+  border: 1px solid #c9cac4;
+  border-radius: 0.375rem;
+  color: #202124;
   width: 2rem;
   height: 2rem;
   padding: 0;
@@ -279,24 +280,15 @@ tbody tr:last-child td {
 }
 
 .icon-add {
-  border: 1px solid #c9cac4;
-  border-radius: 0.375rem;
   background: #ffffff url("icons/plus.svg") center / 1rem no-repeat;
-  color: #202124;
 }
 
 .icon-export {
-  border: 1px solid #c9cac4;
-  border-radius: 0.375rem;
   background: #ffffff url("icons/download.svg") center / 1rem no-repeat;
-  color: #202124;
 }
 
 .icon-import {
-  border: 1px solid #c9cac4;
-  border-radius: 0.375rem;
   background: #ffffff url("icons/upload.svg") center / 1rem no-repeat;
-  color: #202124;
 }
 
 @media (max-width: 56rem) {
@@ -335,10 +327,6 @@ tbody tr:last-child td {
 
   .toolbar-field input {
     min-width: 0;
-  }
-
-  .optional-lg {
-    display: none;
   }
 }
 
