@@ -48,5 +48,6 @@ Data is local to the current browser and device. Clearing browser site data can 
 
 - Company: 120 characters
 - Role applied for: 140 characters
+- Search: 140 characters
 - Brief notes: 500 characters
 - URL: query details after `?` are removed before saving
