@@ -2,10 +2,25 @@
   "use strict";
 
   const STORAGE_KEY = "job-tracker-v1";
+  const STATUSES = [
+    "Interested",
+    "Applied",
+    "Follow Up",
+    "Interview",
+    "Offer",
+    "Rejected",
+    "Withdrawn",
+    "Archived",
+  ];
 
   const state = {
     jobs: [],
+    search: "",
+    statusFilter: "",
+    editingId: null,
   };
+
+  const elements = {};
 
   function createId() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -40,19 +55,301 @@
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }
 
-  function render() {
-    const list = document.querySelector("#job-list");
-    const emptyState = document.querySelector("#empty-state");
+  function getCurrentTimestamp() {
+    return new Date().toISOString();
+  }
 
-    if (!list || !emptyState) {
+  function getFilteredJobs() {
+    const search = state.search.trim().toLowerCase();
+
+    return state.jobs.filter(function (job) {
+      const matchesStatus = !state.statusFilter || job.status === state.statusFilter;
+      const searchable = [
+        job.company,
+        job.role,
+        job.url,
+        job.status,
+        job.dateApplied,
+        job.nextActionDate,
+        job.notes,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return matchesStatus && (!search || searchable.includes(search));
+    });
+  }
+
+  function formatDate(value) {
+    if (!value) {
+      return "";
+    }
+
+    const date = new Date(`${value}T00:00:00`);
+
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+
+    return date.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  }
+
+  function setText(parent, selector, text) {
+    const element = parent.querySelector(selector);
+
+    if (element) {
+      element.textContent = text || "";
+    }
+  }
+
+  function createCell(text, className) {
+    const cell = document.createElement("td");
+
+    if (className) {
+      cell.className = className;
+    }
+
+    cell.textContent = text || "";
+    return cell;
+  }
+
+  function createJobRow(job) {
+    const row = document.createElement("tr");
+    const urlCell = document.createElement("td");
+    const statusCell = document.createElement("td");
+    const notesCell = createCell(job.notes, "optional-lg");
+    const actionsCell = document.createElement("td");
+    const actions = document.createElement("div");
+    const editButton = document.createElement("button");
+    const deleteButton = document.createElement("button");
+
+    urlCell.className = "optional-sm";
+
+    if (job.url) {
+      const link = document.createElement("a");
+      link.href = job.url;
+      link.textContent = "Open";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      urlCell.append(link);
+    } else {
+      urlCell.textContent = "";
+    }
+
+    statusCell.innerHTML = "";
+    const status = document.createElement("span");
+    status.className = "status-pill";
+    status.textContent = job.status || "";
+    statusCell.append(status);
+
+    actions.className = "row-actions";
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.dataset.action = "edit";
+    editButton.dataset.id = job.id;
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.dataset.action = "delete";
+    deleteButton.dataset.id = job.id;
+    actions.append(editButton, deleteButton);
+    actionsCell.append(actions);
+
+    row.append(
+      createCell(job.company),
+      createCell(job.role),
+      urlCell,
+      statusCell,
+      createCell(formatDate(job.dateApplied), "optional-md cell-muted"),
+      createCell(formatDate(job.nextActionDate), "optional-sm cell-muted"),
+      notesCell,
+      actionsCell
+    );
+
+    return row;
+  }
+
+  function render() {
+    const filteredJobs = getFilteredJobs();
+
+    if (!elements.list || !elements.emptyState || !elements.jobCount) {
       return;
     }
 
-    list.replaceChildren();
-    emptyState.hidden = state.jobs.length > 0;
+    elements.list.replaceChildren();
+    filteredJobs.forEach(function (job) {
+      elements.list.append(createJobRow(job));
+    });
+
+    if (state.jobs.length === 0) {
+      elements.emptyState.textContent = "No applications have been added yet.";
+      elements.emptyState.hidden = false;
+    } else {
+      elements.emptyState.textContent = "No applications match the current filters.";
+      elements.emptyState.hidden = filteredJobs.length > 0;
+    }
+
+    elements.jobCount.textContent = `${filteredJobs.length} of ${state.jobs.length} applications`;
   }
 
+  function openShelf() {
+    elements.shelf.classList.add("is-open");
+  }
+
+  function closeShelf() {
+    elements.shelf.classList.remove("is-open");
+  }
+
+  function resetForm() {
+    state.editingId = null;
+    elements.form.reset();
+    elements.jobId.value = "";
+    elements.status.value = "Applied";
+    setText(document, "#form-heading", "Add Application");
+  }
+
+  function fillForm(job) {
+    state.editingId = job.id;
+    elements.jobId.value = job.id;
+    elements.company.value = job.company || "";
+    elements.role.value = job.role || "";
+    elements.url.value = job.url || "";
+    elements.status.value = STATUSES.includes(job.status) ? job.status : "Applied";
+    elements.dateApplied.value = job.dateApplied || "";
+    elements.nextActionDate.value = job.nextActionDate || "";
+    elements.notes.value = job.notes || "";
+    setText(document, "#form-heading", "Edit Application");
+    openShelf();
+  }
+
+  function getFormData() {
+    return {
+      company: elements.company.value.trim(),
+      role: elements.role.value.trim(),
+      url: elements.url.value.trim(),
+      status: elements.status.value,
+      dateApplied: elements.dateApplied.value,
+      nextActionDate: elements.nextActionDate.value,
+      notes: elements.notes.value.trim(),
+    };
+  }
+
+  function saveJob(event) {
+    event.preventDefault();
+
+    const now = getCurrentTimestamp();
+    const formData = getFormData();
+
+    if (state.editingId) {
+      state.jobs = state.jobs.map(function (job) {
+        if (job.id !== state.editingId) {
+          return job;
+        }
+
+        return {
+          ...job,
+          ...formData,
+          updatedAt: now,
+        };
+      });
+    } else {
+      state.jobs.push({
+        id: createId(),
+        ...formData,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    saveData();
+    resetForm();
+    closeShelf();
+    render();
+  }
+
+  function deleteJob(id) {
+    const job = state.jobs.find(function (item) {
+      return item.id === id;
+    });
+
+    if (!job || !window.confirm(`Delete ${job.company} - ${job.role}?`)) {
+      return;
+    }
+
+    state.jobs = state.jobs.filter(function (item) {
+      return item.id !== id;
+    });
+    saveData();
+    render();
+  }
+
+  function handleListClick(event) {
+    const button = event.target.closest("button[data-action]");
+
+    if (!button) {
+      return;
+    }
+
+    const job = state.jobs.find(function (item) {
+      return item.id === button.dataset.id;
+    });
+
+    if (button.dataset.action === "edit" && job) {
+      fillForm(job);
+    }
+
+    if (button.dataset.action === "delete") {
+      deleteJob(button.dataset.id);
+    }
+  }
+
+  function cacheElements() {
+    elements.shelf = document.querySelector("#job-shelf");
+    elements.closeShelf = document.querySelector("#close-shelf");
+    elements.form = document.querySelector("#job-form");
+    elements.jobId = document.querySelector("#job-id");
+    elements.company = document.querySelector("#company");
+    elements.role = document.querySelector("#role");
+    elements.url = document.querySelector("#url");
+    elements.status = document.querySelector("#status");
+    elements.dateApplied = document.querySelector("#date-applied");
+    elements.nextActionDate = document.querySelector("#next-action-date");
+    elements.notes = document.querySelector("#notes");
+    elements.resetForm = document.querySelector("#reset-form");
+    elements.newJob = document.querySelector("#new-job");
+    elements.search = document.querySelector("#search");
+    elements.statusFilter = document.querySelector("#status-filter");
+    elements.list = document.querySelector("#job-list");
+    elements.emptyState = document.querySelector("#empty-state");
+    elements.jobCount = document.querySelector("#job-count");
+  }
+
+  function bindEvents() {
+    elements.form.addEventListener("submit", saveJob);
+    elements.resetForm.addEventListener("click", resetForm);
+    elements.newJob.addEventListener("click", function () {
+      resetForm();
+      openShelf();
+    });
+    elements.closeShelf.addEventListener("click", closeShelf);
+    elements.search.addEventListener("input", function (event) {
+      state.search = event.target.value;
+      render();
+    });
+    elements.statusFilter.addEventListener("change", function (event) {
+      state.statusFilter = event.target.value;
+      render();
+    });
+    elements.list.addEventListener("click", handleListClick);
+  }
+
+  cacheElements();
   loadData();
+  bindEvents();
+  resetForm();
   render();
 
   window.jobTracker = {

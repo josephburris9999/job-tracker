@@ -14,6 +14,14 @@ A small static web app for tracking job applications.
 
 Open `index.html` in a browser.
 
+## Current Features
+
+- Add, edit, and delete job application records.
+- Search by company, role, URL, status, date, or notes.
+- Filter by status.
+- Display records in a responsive table.
+- Collapse the form shelf on smaller screens.
+
 ## Persistence
 
 Version 1 stores data in browser `localStorage` under `job-tracker-v1`.

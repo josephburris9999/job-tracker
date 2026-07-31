@@ -9,6 +9,11 @@
 - JSON export and import are deferred until after the initial version.
 - The layout should be responsive for both desktop and phone use.
 - Contacts are intentionally out of scope for version 1.
+- The add/edit form lives in a left shelf.
+- The left shelf is always visible at larger viewport sizes.
+- The left shelf is collapsed by default on smaller viewport sizes and opens when adding or editing a record.
+- The job list remains a table at all viewport sizes.
+- Smaller viewport sizes hide less important table columns instead of switching rows to cards.
 
 ## Data Shape
 

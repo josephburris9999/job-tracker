@@ -8,16 +8,110 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <header>
-      <h1>Job Tracker</h1>
-      <p>Track applications, next actions, and brief notes on this device.</p>
+    <header class="app-header">
+      <div>
+        <h1>Job Tracker</h1>
+        <p>Track applications, next actions, and brief notes on this device.</p>
+      </div>
     </header>
 
-    <main>
-      <section aria-labelledby="jobs-heading">
-        <h2 id="jobs-heading">Applications</h2>
+    <main class="app-shell">
+      <aside class="job-shelf" id="job-shelf" aria-labelledby="form-heading">
+        <div class="shelf-header">
+          <h2 id="form-heading">Add Application</h2>
+          <button class="icon-button shelf-close" type="button" id="close-shelf" aria-label="Close form">x</button>
+        </div>
+
+        <form id="job-form">
+          <input type="hidden" id="job-id">
+
+          <label for="company">Company</label>
+          <input id="company" name="company" type="text" autocomplete="organization" required>
+
+          <label for="role">Role Applied For</label>
+          <input id="role" name="role" type="text" autocomplete="off" required>
+
+          <label for="url">URL</label>
+          <input id="url" name="url" type="url" autocomplete="url" placeholder="https://">
+
+          <label for="status">Status</label>
+          <select id="status" name="status" required>
+            <option value="Interested">Interested</option>
+            <option value="Applied">Applied</option>
+            <option value="Follow Up">Follow Up</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Withdrawn">Withdrawn</option>
+            <option value="Archived">Archived</option>
+          </select>
+
+          <label for="date-applied">Date Applied</label>
+          <input id="date-applied" name="dateApplied" type="date">
+
+          <label for="next-action-date">Next Action Date</label>
+          <input id="next-action-date" name="nextActionDate" type="date">
+
+          <label for="notes">Brief Notes</label>
+          <textarea id="notes" name="notes" rows="5"></textarea>
+
+          <div class="form-actions">
+            <button type="submit" id="save-job">Save</button>
+            <button type="button" id="reset-form">Clear</button>
+          </div>
+        </form>
+      </aside>
+
+      <section class="job-workspace" aria-labelledby="jobs-heading">
+        <div class="toolbar">
+          <div>
+            <h2 id="jobs-heading">Applications</h2>
+            <p id="job-count">0 applications</p>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="toolbar-field">
+              <label class="control-label" for="search">Search</label>
+              <input id="search" type="search" placeholder="Company, role, notes">
+            </div>
+
+            <div class="toolbar-field">
+              <label class="control-label" for="status-filter">Status</label>
+              <select id="status-filter">
+                <option value="">All Statuses</option>
+                <option value="Interested">Interested</option>
+                <option value="Applied">Applied</option>
+                <option value="Follow Up">Follow Up</option>
+                <option value="Interview">Interview</option>
+                <option value="Offer">Offer</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Withdrawn">Withdrawn</option>
+                <option value="Archived">Archived</option>
+              </select>
+            </div>
+
+            <button type="button" id="new-job">Add Job</button>
+          </div>
+        </div>
+
         <p id="empty-state">No applications have been added yet.</p>
-        <div id="job-list" aria-live="polite"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Company</th>
+                <th scope="col">Role</th>
+                <th scope="col" class="optional-sm">URL</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="optional-md">Applied</th>
+                <th scope="col" class="optional-sm">Next Action</th>
+                <th scope="col" class="optional-lg">Notes</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="job-list" aria-live="polite"></tbody>
+          </table>
+        </div>
       </section>
     </main>
 
