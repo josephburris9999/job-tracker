@@ -20,6 +20,7 @@ Open `index.html` in a browser.
 - Search by company, role, URL, status, date, or notes.
 - Filter by status.
 - Display records in a responsive table.
+- Link the company name to the saved URL when one is present.
 - Collapse the form shelf on smaller screens.
 - Limit company, role, and notes field length.
 - Remove URL query details after `?` when typed or pasted.

@@ -172,28 +172,32 @@
     return cell;
   }
 
+  function createCompanyCell(job) {
+    const cell = document.createElement("td");
+
+    if (!job.url) {
+      cell.textContent = job.company || "";
+      return cell;
+    }
+
+    const link = document.createElement("a");
+    link.href = job.url;
+    link.textContent = job.company || job.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    cell.append(link);
+
+    return cell;
+  }
+
   function createJobRow(job) {
     const row = document.createElement("tr");
-    const urlCell = document.createElement("td");
     const statusCell = document.createElement("td");
     const notesCell = createCell(job.notes, "optional-lg");
     const actionsCell = document.createElement("td");
     const actions = document.createElement("div");
     const editButton = document.createElement("button");
     const deleteButton = document.createElement("button");
-
-    urlCell.className = "optional-sm";
-
-    if (job.url) {
-      const link = document.createElement("a");
-      link.href = job.url;
-      link.textContent = "Open";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      urlCell.append(link);
-    } else {
-      urlCell.textContent = "";
-    }
 
     statusCell.innerHTML = "";
     const status = document.createElement("span");
@@ -214,9 +218,8 @@
     actionsCell.append(actions);
 
     row.append(
-      createCell(job.company),
+      createCompanyCell(job),
       createCell(job.role),
-      urlCell,
       statusCell,
       createCell(formatDate(job.dateApplied), "optional-md cell-muted"),
       createCell(formatDate(job.nextActionDate), "optional-sm cell-muted"),
