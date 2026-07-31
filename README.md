@@ -17,6 +17,7 @@ Open `index.html` in a browser.
 ## Current Features
 
 - Add, edit, and delete job application records.
+- Add new applications from the icon button beside the Applications title.
 - Search by company, role, URL, status, date, or notes.
 - Filter by status.
 - Sort the table by company, role, status, applied date, or next action date.
