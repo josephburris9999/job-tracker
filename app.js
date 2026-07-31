@@ -140,17 +140,17 @@
       return "";
     }
 
-    const date = new Date(`${value}T00:00:00`);
+    const parts = value.split("-");
 
-    if (Number.isNaN(date.getTime())) {
-      return value;
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1];
+      const day = parts[2];
+
+      return `${month}/${day}/${year}`;
     }
 
-    return date.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
+    return value;
   }
 
   function setText(parent, selector, text) {
@@ -193,7 +193,6 @@
   function createJobRow(job) {
     const row = document.createElement("tr");
     const statusCell = document.createElement("td");
-    const notesCell = createCell(job.notes, "optional-lg");
     const actionsCell = document.createElement("td");
     const actions = document.createElement("div");
     const editButton = document.createElement("button");
@@ -207,11 +206,15 @@
 
     actions.className = "row-actions";
     editButton.type = "button";
-    editButton.textContent = "Edit";
+    editButton.className = "icon-action icon-edit";
+    editButton.setAttribute("aria-label", `Edit ${job.company} - ${job.role}`);
+    editButton.title = "Edit";
     editButton.dataset.action = "edit";
     editButton.dataset.id = job.id;
     deleteButton.type = "button";
-    deleteButton.textContent = "Delete";
+    deleteButton.className = "icon-action icon-delete";
+    deleteButton.setAttribute("aria-label", `Delete ${job.company} - ${job.role}`);
+    deleteButton.title = "Delete";
     deleteButton.dataset.action = "delete";
     deleteButton.dataset.id = job.id;
     actions.append(editButton, deleteButton);
@@ -223,7 +226,6 @@
       statusCell,
       createCell(formatDate(job.dateApplied), "optional-md cell-muted"),
       createCell(formatDate(job.nextActionDate), "optional-sm cell-muted"),
-      notesCell,
       actionsCell
     );
 

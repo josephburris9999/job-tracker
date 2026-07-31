@@ -16,6 +16,9 @@
 - Smaller viewport sizes hide less important table columns instead of switching rows to cards.
 - The URL is not displayed as a table column.
 - When a URL is present, the Company value links to it.
+- Notes are not displayed as a table column; they are viewed and edited in the left shelf.
+- Table dates display as `MM/dd/yyyy`.
+- Row actions use CSS-backed SVG icon buttons.
 - Company names are limited to 120 characters.
 - Role names are limited to 140 characters.
 - Search text is limited to 140 characters.
