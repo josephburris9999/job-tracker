@@ -2,6 +2,8 @@
   "use strict";
 
   const STORAGE_KEY = "job-tracker-v1";
+  const NOTES_MAX_LENGTH = 500;
+  const URL_QUERY_MESSAGE = "Query details after ? are removed before saving the URL.";
   const STATUSES = [
     "Interested",
     "Applied",
@@ -57,6 +59,59 @@
 
   function getCurrentTimestamp() {
     return new Date().toISOString();
+  }
+
+  function getTodayDateInputValue() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
+
+  function truncateUrlQuery(value) {
+    const queryIndex = value.indexOf("?");
+
+    if (queryIndex === -1) {
+      return {
+        value,
+        changed: false,
+      };
+    }
+
+    return {
+      value: value.slice(0, queryIndex),
+      changed: true,
+    };
+  }
+
+  function updateNotesCount() {
+    const remaining = NOTES_MAX_LENGTH - elements.notes.value.length;
+    elements.notesCount.textContent = `${remaining} characters remaining`;
+  }
+
+  function showUrlMessage(message) {
+    elements.urlMessage.textContent = message;
+  }
+
+  function validateAndCleanUrl() {
+    const cleaned = truncateUrlQuery(elements.url.value);
+
+    if (!cleaned.changed) {
+      elements.url.setCustomValidity("");
+      showUrlMessage("");
+      return;
+    }
+
+    elements.url.value = cleaned.value;
+    elements.url.setCustomValidity(URL_QUERY_MESSAGE);
+    showUrlMessage(URL_QUERY_MESSAGE);
+    elements.url.reportValidity();
+
+    window.setTimeout(function () {
+      elements.url.setCustomValidity("");
+    }, 0);
   }
 
   function getFilteredJobs() {
@@ -208,6 +263,10 @@
     elements.form.reset();
     elements.jobId.value = "";
     elements.status.value = "Applied";
+    elements.dateApplied.value = getTodayDateInputValue();
+    elements.url.setCustomValidity("");
+    showUrlMessage("");
+    updateNotesCount();
     setText(document, "#form-heading", "Add Application");
   }
 
@@ -221,15 +280,19 @@
     elements.dateApplied.value = job.dateApplied || "";
     elements.nextActionDate.value = job.nextActionDate || "";
     elements.notes.value = job.notes || "";
+    showUrlMessage("");
+    updateNotesCount();
     setText(document, "#form-heading", "Edit Application");
     openShelf();
   }
 
   function getFormData() {
+    const cleanedUrl = truncateUrlQuery(elements.url.value.trim()).value;
+
     return {
       company: elements.company.value.trim(),
       role: elements.role.value.trim(),
-      url: elements.url.value.trim(),
+      url: cleanedUrl,
       status: elements.status.value,
       dateApplied: elements.dateApplied.value,
       nextActionDate: elements.nextActionDate.value,
@@ -318,6 +381,8 @@
     elements.dateApplied = document.querySelector("#date-applied");
     elements.nextActionDate = document.querySelector("#next-action-date");
     elements.notes = document.querySelector("#notes");
+    elements.notesCount = document.querySelector("#notes-count");
+    elements.urlMessage = document.querySelector("#url-message");
     elements.resetForm = document.querySelector("#reset-form");
     elements.newJob = document.querySelector("#new-job");
     elements.search = document.querySelector("#search");
@@ -335,6 +400,9 @@
       openShelf();
     });
     elements.closeShelf.addEventListener("click", closeShelf);
+    elements.url.addEventListener("input", validateAndCleanUrl);
+    elements.url.addEventListener("blur", validateAndCleanUrl);
+    elements.notes.addEventListener("input", updateNotesCount);
     elements.search.addEventListener("input", function (event) {
       state.search = event.target.value;
       render();

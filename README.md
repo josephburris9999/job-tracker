@@ -21,6 +21,9 @@ Open `index.html` in a browser.
 - Filter by status.
 - Display records in a responsive table.
 - Collapse the form shelf on smaller screens.
+- Limit company, role, and notes field length.
+- Remove URL query details after `?` when typed or pasted.
+- Auto-fill Date Applied with today's date for new records.
 
 ## Persistence
 
@@ -40,3 +43,10 @@ Data is local to the current browser and device. Clearing browser site data can 
 - Brief notes
 - Created timestamp
 - Updated timestamp
+
+## Field Limits
+
+- Company: 120 characters
+- Role applied for: 140 characters
+- Brief notes: 500 characters
+- URL: query details after `?` are removed before saving

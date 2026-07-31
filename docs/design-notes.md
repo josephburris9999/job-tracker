@@ -14,6 +14,11 @@
 - The left shelf is collapsed by default on smaller viewport sizes and opens when adding or editing a record.
 - The job list remains a table at all viewport sizes.
 - Smaller viewport sizes hide less important table columns instead of switching rows to cards.
+- Company names are limited to 120 characters.
+- Role names are limited to 140 characters.
+- Brief notes are limited to 500 characters and show a remaining-count indicator.
+- Stored URLs omit query details from `?` onward.
+- Date Applied is required and defaults to today's local date for new records.
 
 ## Data Shape
 

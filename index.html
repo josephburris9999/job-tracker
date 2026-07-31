@@ -26,13 +26,14 @@
           <input type="hidden" id="job-id">
 
           <label for="company">Company</label>
-          <input id="company" name="company" type="text" autocomplete="organization" required>
+          <input id="company" name="company" type="text" autocomplete="organization" maxlength="120" required>
 
           <label for="role">Role Applied For</label>
-          <input id="role" name="role" type="text" autocomplete="off" required>
+          <input id="role" name="role" type="text" autocomplete="off" maxlength="140" required>
 
           <label for="url">URL</label>
-          <input id="url" name="url" type="url" autocomplete="url" placeholder="https://">
+          <input id="url" name="url" type="url" autocomplete="url" placeholder="https://" aria-describedby="url-message">
+          <p class="field-message" id="url-message" aria-live="polite"></p>
 
           <label for="status">Status</label>
           <select id="status" name="status" required>
@@ -47,13 +48,14 @@
           </select>
 
           <label for="date-applied">Date Applied</label>
-          <input id="date-applied" name="dateApplied" type="date">
+          <input id="date-applied" name="dateApplied" type="date" required>
 
           <label for="next-action-date">Next Action Date</label>
           <input id="next-action-date" name="nextActionDate" type="date">
 
           <label for="notes">Brief Notes</label>
-          <textarea id="notes" name="notes" rows="5"></textarea>
+          <textarea id="notes" name="notes" rows="5" maxlength="500" aria-describedby="notes-count"></textarea>
+          <p class="field-message character-count" id="notes-count">500 characters remaining</p>
 
           <div class="form-actions">
             <button type="submit" id="save-job">Save</button>
