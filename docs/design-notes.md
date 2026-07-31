@@ -16,6 +16,9 @@
 - Smaller viewport sizes hide less important table columns instead of switching rows to cards.
 - Sortable table headers toggle between ascending and descending order.
 - The add action sits beside the Applications title as a compact plus icon button.
+- JSON export downloads the current `version: 1` data with an export timestamp.
+- JSON import replaces the current list after confirmation.
+- Imported jobs are normalized to current field limits, skip invalid entries, and regenerate duplicate IDs.
 - The URL is not displayed as a table column.
 - When a URL is present, the Company value links to it.
 - Notes are not displayed as a table column; they are viewed and edited in the left shelf.

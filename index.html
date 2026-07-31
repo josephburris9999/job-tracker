@@ -70,8 +70,12 @@
             <div class="section-title">
               <h2 id="jobs-heading">Applications</h2>
               <button class="icon-action icon-add" type="button" id="new-job" aria-label="Add job" title="Add job"></button>
+              <button class="icon-action icon-export" type="button" id="export-data" aria-label="Export JSON" title="Export JSON"></button>
+              <button class="icon-action icon-import" type="button" id="import-data" aria-label="Import JSON" title="Import JSON"></button>
+              <input class="visually-hidden" id="import-file" type="file" accept="application/json,.json">
             </div>
             <p id="job-count">0 applications</p>
+            <p class="status-message" id="data-message" aria-live="polite"></p>
           </div>
 
           <div class="toolbar-controls">

@@ -18,6 +18,7 @@ Open `index.html` in a browser.
 
 - Add, edit, and delete job application records.
 - Add new applications from the icon button beside the Applications title.
+- Export and import application data as JSON.
 - Search by company, role, URL, status, date, or notes.
 - Filter by status.
 - Sort the table by company, role, status, applied date, or next action date.
@@ -33,7 +34,19 @@ Open `index.html` in a browser.
 
 Version 1 stores data in browser `localStorage` under `job-tracker-v1`.
 
-Data is local to the current browser and device. Clearing browser site data can remove saved records. JSON export and import are planned for a later feature.
+Data is local to the current browser and device. Clearing browser site data can remove saved records. Use JSON export and import to back up records or move them to another browser.
+
+Exported files use this shape:
+
+```json
+{
+  "version": 1,
+  "exportedAt": "2026-07-30T00:00:00.000Z",
+  "jobs": []
+}
+```
+
+Import replaces the current list after confirmation.
 
 ## Initial Fields
 

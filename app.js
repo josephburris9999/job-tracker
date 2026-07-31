@@ -4,6 +4,7 @@
   const STORAGE_KEY = "job-tracker-v1";
   const NOTES_MAX_LENGTH = 500;
   const URL_QUERY_MESSAGE = "Query details after ? are removed before saving the URL.";
+  const MESSAGE_TIMEOUT = 5000;
   const STATUSES = [
     "Interested",
     "Applied",
@@ -25,6 +26,7 @@
   };
 
   const elements = {};
+  let messageTimer = 0;
 
   function createId() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -86,6 +88,62 @@
       value: value.slice(0, queryIndex),
       changed: true,
     };
+  }
+
+  function truncateText(value, maxLength) {
+    return value.toString().trim().slice(0, maxLength);
+  }
+
+  function normalizeDate(value) {
+    const text = value.toString().trim();
+
+    return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : "";
+  }
+
+  function normalizeImportedJob(job) {
+    if (!job || typeof job !== "object") {
+      return null;
+    }
+
+    const now = getCurrentTimestamp();
+    const url = truncateUrlQuery(truncateText(job.url || "", 500)).value;
+    const status = STATUSES.includes(job.status) ? job.status : "Applied";
+
+    return {
+      id: job.id ? truncateText(job.id, 100) : createId(),
+      company: truncateText(job.company || "", 120),
+      role: truncateText(job.role || "", 140),
+      url,
+      status,
+      dateApplied: normalizeDate(job.dateApplied || ""),
+      nextActionDate: normalizeDate(job.nextActionDate || ""),
+      notes: truncateText(job.notes || "", NOTES_MAX_LENGTH),
+      createdAt: job.createdAt ? truncateText(job.createdAt, 40) : now,
+      updatedAt: job.updatedAt ? truncateText(job.updatedAt, 40) : now,
+    };
+  }
+
+  function getExportData() {
+    return {
+      version: 1,
+      exportedAt: getCurrentTimestamp(),
+      jobs: state.jobs,
+    };
+  }
+
+  function getBackupFileName() {
+    return `job-tracker-backup-${getTodayDateInputValue()}.json`;
+  }
+
+  function showDataMessage(message) {
+    window.clearTimeout(messageTimer);
+    elements.dataMessage.textContent = message;
+
+    if (message) {
+      messageTimer = window.setTimeout(function () {
+        elements.dataMessage.textContent = "";
+      }, MESSAGE_TIMEOUT);
+    }
   }
 
   function updateNotesCount() {
@@ -395,6 +453,90 @@
     render();
   }
 
+  function exportData() {
+    const json = JSON.stringify(getExportData(), null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = getBackupFileName();
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showDataMessage("Exported JSON backup.");
+  }
+
+  function parseImportedData(text) {
+    const parsed = JSON.parse(text);
+    const jobs = Array.isArray(parsed) ? parsed : parsed.jobs;
+    const ids = new Set();
+
+    if (!Array.isArray(jobs)) {
+      throw new Error("The selected file does not contain a jobs array.");
+    }
+
+    return jobs
+      .map(normalizeImportedJob)
+      .filter(function (job) {
+        return job && job.company && job.role && job.dateApplied;
+      })
+      .map(function (job) {
+        if (ids.has(job.id)) {
+          job.id = createId();
+        }
+
+        ids.add(job.id);
+        return job;
+      });
+  }
+
+  function importData(file) {
+    const reader = new FileReader();
+
+    reader.addEventListener("load", function () {
+      try {
+        const importedJobs = parseImportedData((reader.result || "").toString());
+
+        if (importedJobs.length === 0) {
+          showDataMessage("Import failed. No valid applications were found.");
+          return;
+        }
+
+        if (!window.confirm(`Import ${importedJobs.length} applications and replace the current list?`)) {
+          showDataMessage("Import canceled.");
+          return;
+        }
+
+        state.jobs = importedJobs;
+        state.search = "";
+        state.statusFilter = "";
+        state.sortKey = "";
+        state.sortDirection = "asc";
+        elements.search.value = "";
+        elements.statusFilter.value = "";
+        saveData();
+        resetForm();
+        closeShelf();
+        render();
+        showDataMessage(`Imported ${importedJobs.length} applications.`);
+      } catch (error) {
+        console.error("Unable to import job tracker data.", error);
+        showDataMessage("Import failed. Select a valid job tracker JSON file.");
+      } finally {
+        elements.importFile.value = "";
+      }
+    });
+
+    reader.addEventListener("error", function () {
+      showDataMessage("Import failed. The selected file could not be read.");
+      elements.importFile.value = "";
+    });
+
+    reader.readAsText(file);
+  }
+
   function deleteJob(id) {
     const job = state.jobs.find(function (item) {
       return item.id === id;
@@ -458,12 +600,16 @@
     elements.urlMessage = document.querySelector("#url-message");
     elements.resetForm = document.querySelector("#reset-form");
     elements.newJob = document.querySelector("#new-job");
+    elements.exportData = document.querySelector("#export-data");
+    elements.importData = document.querySelector("#import-data");
+    elements.importFile = document.querySelector("#import-file");
     elements.search = document.querySelector("#search");
     elements.statusFilter = document.querySelector("#status-filter");
     elements.list = document.querySelector("#job-list");
     elements.sortButtons = document.querySelectorAll("[data-sort-key]");
     elements.emptyState = document.querySelector("#empty-state");
     elements.jobCount = document.querySelector("#job-count");
+    elements.dataMessage = document.querySelector("#data-message");
   }
 
   function bindEvents() {
@@ -472,6 +618,17 @@
     elements.newJob.addEventListener("click", function () {
       resetForm();
       openShelf();
+    });
+    elements.exportData.addEventListener("click", exportData);
+    elements.importData.addEventListener("click", function () {
+      elements.importFile.click();
+    });
+    elements.importFile.addEventListener("change", function (event) {
+      const file = event.target.files[0];
+
+      if (file) {
+        importData(file);
+      }
     });
     elements.closeShelf.addEventListener("click", closeShelf);
     elements.url.addEventListener("input", validateAndCleanUrl);
