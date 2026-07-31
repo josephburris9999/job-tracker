@@ -216,20 +216,37 @@ tbody tr:last-child td {
 }
 
 .icon-action {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
   width: 2rem;
   height: 2rem;
   padding: 0;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 1rem;
+  background: #ffffff;
 }
 
-.icon-edit {
-  background-image: url("icons/pencil.svg");
+.icon-action::before {
+  content: "";
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  background: #202124;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
 }
 
-.icon-delete {
-  background-image: url("icons/trash.svg");
+.icon-edit::before {
+  mask-image: url("icons/pencil.svg");
+  -webkit-mask-image: url("icons/pencil.svg");
+}
+
+.icon-delete::before {
+  mask-image: url("icons/trash.svg");
+  -webkit-mask-image: url("icons/trash.svg");
 }
 
 @media (max-width: 56rem) {
