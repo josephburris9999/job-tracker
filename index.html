@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Job Tracker</title>
+    <meta name="description" content="A small local job application tracker.">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Job Tracker</h1>
+      <p>Track applications, next actions, and brief notes on this device.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="jobs-heading">
+        <h2 id="jobs-heading">Applications</h2>
+        <p id="empty-state">No applications have been added yet.</p>
+        <div id="job-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
