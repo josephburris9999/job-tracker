@@ -21,7 +21,7 @@ Open `index.html` in a browser.
 - Filter by status.
 - Display records in a responsive table.
 - Link the company name to the saved URL when one is present.
-- Show row actions as compact edit and delete icons.
+- Show row actions as compact edit and delete SVG icons.
 - Collapse the form shelf on smaller screens.
 - Limit company, role, and notes field length.
 - Remove URL query details after `?` when typed or pasted.
